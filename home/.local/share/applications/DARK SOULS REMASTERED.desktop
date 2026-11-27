@@ -2,6 +2,7 @@
 Name=DARK SOULS™: REMASTERED
 Comment=Play this game on Steam
 Exec=steam steam://rungameid/570940
+TryExec=steam
 Icon=steam_icon_570940
 Terminal=false
 Type=Application

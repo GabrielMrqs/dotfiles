@@ -89,7 +89,10 @@ def main():
                 operations.append((dest, None, source.read_text()))
     profile = (ROOT / "profiles" / f"{args.profile}.conf").read_text()
     if args.profile == "thinkpad":
-        profile += '\nbar main {\n    swaybar_command waybar -c ~/.config/waybar/thinkpad.json\n}\n'
+        launcher = target / ".local/bin/waybar-thinkpad"
+        operations.append((launcher, ROOT / "profiles/waybar-thinkpad", None))
+        # Sway passes swaybar_command directly to exec, without shell parsing.
+        profile += f"\nbar main {{\n    swaybar_command {json.dumps(str(launcher), ensure_ascii=False)}\n}}\n"
         operations.append((target / ".config/waybar/thinkpad.json", None,
                            (ROOT / "profiles/waybar-thinkpad.json").read_text()))
     else:

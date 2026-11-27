@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -12,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class Installation(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix="dotfiles-test-")
+        self.temp = tempfile.TemporaryDirectory(prefix="dotfiles test-")
         self.addCleanup(self.temp.cleanup)
         self.home = Path(self.temp.name)
         self.config = self.home / ".config/sway/config"
@@ -91,6 +92,43 @@ class Installation(unittest.TestCase):
                                     env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
         self.assertNotIn("exec swayidle", (self.home / ".config/sway/host.d/10-profile.conf").read_text())
+        self.assertIn("swaybar_command waybar\n",
+                      (self.home / ".config/sway/host.d/10-profile.conf").read_text())
+
+    @unittest.skipUnless(shutil.which("sway"), "sway is unavailable")
+    def test_thinkpad_bar_starts(self):
+        self.run_install("--profile", "thinkpad")
+        profile = (self.home / ".config/sway/host.d/10-profile.conf").read_text()
+        # Run the installed bar block without desktop startup commands.
+        config = self.home / "headless.conf"
+        config.write_text("xwayland disable\n" + profile[profile.index("\nbar main {"):])
+        runtime = self.home / "runtime"
+        runtime.mkdir(mode=0o700)
+        waybar = self.home / "waybar"
+        waybar.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "$HOME/bar.args.tmp"\n'
+                          'mv "$HOME/bar.args.tmp" "$HOME/bar.args"\n')
+        waybar.chmod(0o755)
+        env = dict(os.environ, HOME=str(self.home), XDG_RUNTIME_DIR=str(runtime),
+                   WLR_BACKENDS="headless", WLR_RENDERER_ALLOW_SOFTWARE="1",
+                   PATH=f"{self.home}:{os.environ['PATH']}")
+        for variable in ("WAYLAND_DISPLAY", "WAYLAND_SOCKET", "DISPLAY", "SWAYSOCK"):
+            env.pop(variable, None)
+        log_path = self.home / "sway.log"
+        args_path = self.home / "bar.args"
+        with log_path.open("w") as log:
+            sway = subprocess.Popen(["sway", "-c", str(config)], env=env,
+                                    stdout=log, stderr=log)
+            try:
+                deadline = time.monotonic() + 5
+                while not args_path.exists() and sway.poll() is None and time.monotonic() < deadline:
+                    time.sleep(0.05)
+                self.assertTrue(args_path.exists(), log_path.read_text())
+                self.assertEqual(args_path.read_text().splitlines(),
+                                 ["-c", str(self.home / ".config/waybar/thinkpad.json"), "-b", "main"])
+            finally:
+                if sway.poll() is None:
+                    sway.terminate()
+                sway.wait(timeout=5)
 
 
 if __name__ == "__main__":
