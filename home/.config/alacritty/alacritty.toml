@@ -1,0 +1,8 @@
+[window]
+opacity = 0.8
+
+[colors.primary]
+background = "#000000"
+
+[font]
+size = 16

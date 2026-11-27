@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Savage Wind — Breath of the Wild
+Comment=The Legend of Zelda: Breath of the Wild para Linux
+Exec=savagewind --game
+Icon=applications-games
+Categories=Game;
+Terminal=false
+Actions=Configuration;
+
+[Desktop Action Configuration]
+Name=Configurar Savage Wind
+Exec=savagewind --config

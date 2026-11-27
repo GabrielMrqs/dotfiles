@@ -1,0 +1,10 @@
+{
+  "files.autoSave": "afterDelay",
+  "chat.viewSessions.orientation": "stacked",
+  "git.autofetch": true,
+  "git.confirmSync": false,
+  "explorer.confirmDelete": false,
+  "diffEditor.ignoreTrimWhitespace": false,
+  "explorer.confirmDragAndDrop": false,
+  "agents.voice.language": "pt"
+}

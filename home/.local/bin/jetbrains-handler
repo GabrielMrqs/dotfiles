@@ -1,0 +1,2 @@
+#!/bin/sh
+exec "$HOME/.local/share/JetBrains/Daemon/bundles/current/jetbrainsd/bin/jetbrainsd" handleUri "$@"

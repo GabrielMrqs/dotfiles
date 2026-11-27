@@ -1,0 +1,8 @@
+google-chrome
+nb
+paru
+spotifast-bin
+sunshine
+swayfx
+wayshot
+winboat-bin

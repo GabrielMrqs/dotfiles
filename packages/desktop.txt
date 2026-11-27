@@ -1,0 +1,5 @@
+amd-ucode
+lib32-vulkan-radeon
+linux-firmware-amdgpu
+linux-firmware-radeon
+vulkan-radeon

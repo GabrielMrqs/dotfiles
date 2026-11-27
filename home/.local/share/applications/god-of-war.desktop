@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=God of War (Lutris)
+Exec=/usr/bin/lutris lutris:rungameid/1
+Icon=applications-games
+Categories=Game;
+Terminal=false

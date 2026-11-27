@@ -1,0 +1,4 @@
+[screencast]
+chooser_type=dmenu
+chooser_cmd=wmenu -p "Share: " -l 10 -N 000000
+max_fps=60

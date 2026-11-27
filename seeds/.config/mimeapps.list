@@ -1,0 +1,18 @@
+[Default Applications]
+x-scheme-handler/jetbrains=jetbrainsd.desktop
+application/x-zerosize=com.microsoft.VSCode.desktop
+application/x-bat=com.microsoft.VSCode.desktop
+text/plain=com.microsoft.VSCode.desktop
+x-scheme-handler/github-app=github-handler.desktop
+x-scheme-handler/ghapp=github-handler.desktop
+x-scheme-handler/gh=github-handler.desktop
+text/html=google-chrome.desktop
+x-scheme-handler/http=google-chrome.desktop
+x-scheme-handler/https=google-chrome.desktop
+x-scheme-handler/about=google-chrome.desktop
+x-scheme-handler/unknown=google-chrome.desktop
+
+[Added Associations]
+application/x-zerosize=com.microsoft.VSCode.desktop;
+application/x-bat=com.microsoft.VSCode.desktop;
+text/plain=com.microsoft.VSCode.desktop;

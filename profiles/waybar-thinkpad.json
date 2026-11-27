@@ -1,0 +1,24 @@
+{
+  "include": "~/.config/waybar/config.jsonc",
+  "modules-right": [
+    "custom/weather",
+    "battery",
+    "backlight",
+    "pulseaudio",
+    "clock",
+    "tray"
+  ],
+  "battery": {
+    "format": "BAT {capacity}%",
+    "format-charging": "AC {capacity}%",
+    "states": {
+      "warning": 20,
+      "critical": 10
+    }
+  },
+  "backlight": {
+    "format": "☀ {percent}%",
+    "on-scroll-up": "brightnessctl set +5%",
+    "on-scroll-down": "brightnessctl set 5%-"
+  }
+}

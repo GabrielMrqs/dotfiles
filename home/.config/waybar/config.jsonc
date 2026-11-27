@@ -1,0 +1,49 @@
+// -*- mode: jsonc -*-
+{
+    "position": "bottom",
+    "height": 24,
+    "spacing": 4,
+    "modules-left": [
+        "sway/workspaces"
+    ],
+    "modules-center": [
+        "mpris"
+    ],
+    "modules-right": [
+        "custom/weather",
+        "pulseaudio",
+        "clock",
+        "tray"
+    ],
+    "mpris": {
+        "player": "spotifast",
+        "format": "<span font_desc=\"Symbols Nerd Font 10\"></span> {dynamic}",
+        "format-paused": "<span font_desc=\"Symbols Nerd Font 10\"></span> {dynamic}",
+        "dynamic-order": ["title", "artist"],
+        "max-length": 60,
+        "tooltip-format": "{title} — {artist}\n{album}\nClique: pausar/retomar\nScroll para cima: próxima\nScroll para baixo: anterior",
+        "on-click": "playerctl --player=spotifast play-pause",
+        "on-scroll-up": "playerctl --player=spotifast next",
+        "on-scroll-down": "playerctl --player=spotifast previous"
+    },
+    "tray": {
+        "icon-size": 14,
+        "spacing": 10
+    },
+    "clock": {
+        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
+        "format": "{:%d-%m-%Y %H:%M}"
+    },
+    "pulseaudio": {
+        "scroll-step": 5,
+        "format": "{volume}% <span font_desc=\"Symbols Nerd Font 10\" rise=\"1024\">{icon}</span>",
+        "format-icons": {
+            "default": ["", "", ""]
+        },
+        "on-click": "pavucontrol"
+    },
+    "custom/weather": {
+        "exec": "curl -Ls --max-time 10 'https://wttr.in/?format=1' | perl -CS -pe 's/\\x{FE0F}//g; s/^([^\\s]+)(\\s+.*)$/<span rise=\"3072\">$1<\\/span>$2/'",
+        "interval": 1800
+    }
+}

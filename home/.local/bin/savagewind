@@ -1,0 +1,4 @@
+#!/bin/sh
+cd "$HOME" || exit 1
+if [ "$#" -eq 0 ]; then set -- --game; fi
+exec "$HOME/Games/Recomp/Savage Wind/Savage_Wind.AppImage" "$@"

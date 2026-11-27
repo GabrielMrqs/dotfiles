@@ -1,0 +1,9 @@
+brightnessctl
+intel-media-driver
+intel-ucode
+lib32-vulkan-intel
+linux-firmware-intel
+swayidle
+swaylock
+upower
+vulkan-intel

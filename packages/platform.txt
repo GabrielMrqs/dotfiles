@@ -1,0 +1,6 @@
+base
+efibootmgr
+grub
+linux
+linux-firmware
+sudo
