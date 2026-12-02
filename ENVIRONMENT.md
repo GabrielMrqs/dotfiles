@@ -14,16 +14,18 @@ Captured on the Arch desktop on 2026-11-27. The local source checkout was clean 
 
 “Official” means present in the desktop's configured `core`, `extra` or `multilib` sync databases. Of the nine foreign packages, eight are AUR install targets; `paru-debug` is a generated split debug package, recorded for reference. There was no Flatpak command or installed system/user Flatpak application tree (only leftover user Flatpak metadata). Versions are an audit snapshot. Refresh with the individual queries above on the reference desktop and reconcile explicit roots and runtime dependencies before committing. Avoid partial upgrades or installing the captured transitives as explicit roots.
 
-- [`official.txt`](packages/official.txt): 84 shared official roots, including Fish, Alacritty, Waybar, SwayNC, Thunar, wmenu, GTK/portal components, PipeWire, VLC, OBS, Discord, DBeaver, Godot, Steam, Lutris, Wine, UMU, MangoHud, GameMode, Prism Launcher and NSZ.
+- [`official.txt`](packages/official.txt): 85 shared official roots, including Fish, Alacritty, Waybar, SwayNC, Thunar, j4-dmenu-desktop, wmenu, GTK/portal components, PipeWire, VLC, OBS, Discord, DBeaver, Godot, Steam, Lutris, Wine, UMU, MangoHud, GameMode, Prism Launcher and NSZ.
 - [`development.txt`](packages/development.txt): 27 shared official development roots, including Git/GitHub CLI, OpenCode, Neovim, Zed, Docker/Compose, Azure CLI, Clang/LLD, CMake/Ninja, .NET, JDK 17, Node/npm/pnpm, Python tooling and Vulkan development tools.
 - [`aur.txt`](packages/aur.txt): Google Chrome, nb, paru, Spotifast, Sunshine, SwayFX, Wayshot and WinBoat.
 - [`platform.txt`](packages/platform.txt): desktop base OS/boot choices (including GRUB and the standard Arch kernel); these are recorded rather than installed over an existing OS.
 - [`desktop.txt`](packages/desktop.txt): Ryzen 5 5600G / Radeon RX 6600-series, AMD microcode, AMD GPU firmware and Vulkan (64-bit and 32-bit). Active external monitor: 2560×1440 at ~180 Hz, scale 1. If needed, put `output "CONNECTOR" mode 2560x1440@180Hz` in `~/.config/sway/local.d/outputs.conf`, using the live connector from `swaymsg -t get_outputs`.
 - [`thinkpad.txt`](packages/thinkpad.txt): i7-1365U / Intel iGPU, Intel microcode/firmware, Intel media acceleration and Vulkan (64-bit and 32-bit), battery/backlight support, swayidle and swaylock. Panel mode and device names are automatic. Sway enables tap, natural scrolling and disable-while-typing on touchpads and leaves the TrackPoint on defaults. Waybar adds battery and brightness. The idle profile locks after 5 minutes, powers the displays off after 10, and locks before suspend. It leaves system suspend, lid handling and charging policy to the laptop. Verify brightness, locking and resume on the actual hardware. [`thinkpad-aur.txt`](packages/thinkpad-aur.txt) adds Twingate.
 
+The 2026-12-02 desktop audit found six explicit additions since the inventory snapshot. `j4-dmenu-desktop` is now a shared install target. `nvme-cli`, `poppler`, `smartmontools`, `socat` and `zram-generator` were also present; the launcher and shared desktop configuration do not require them.
+
 ## Desktop, browser and services
 
-- **SwayFX**: the live `bindsym Print exec wayshot --clipboard - -g >/dev/null` selects a region and copies it to the clipboard. Super+D resolves `wmenu-run -b -N 000000` through `PATH`; Fish puts `~/.local/bin` ahead of package binaries. The shared keyboard layout is BR ABNT2. Use a local override if the ThinkPad keyboard needs a different layout.
+- **SwayFX**: the live `bindsym Print exec wayshot --clipboard - -g >/dev/null` selects a region and copies it to the clipboard. The shared keyboard layout is BR ABNT2. Use a local override if the ThinkPad keyboard needs a different layout.
 - **D-Bus and portals**: Sway includes the SwayFX package's `/etc/sway/config.d/50-systemd-user.conf`. That file imports `DISPLAY`, `WAYLAND_DISPLAY`, `SWAYSOCK` and `XDG_CURRENT_DESKTOP` into the user environment; there is no extra D-Bus session launcher in the shared config. GTK is the fallback portal; wlr handles ScreenCast/Screenshot using wmenu for output selection.
 - **Appearance**: GTK 3/4 and LXQt have minimal overrides; use system Qt defaults. Fonts and cursors come from Arch packages. Waybar's Comic Sans MS declaration resolves to Noto Sans on the desktop. The desktop wallpaper lives at `~/Images/chines.jpg`; its redistribution rights could not be verified. If you have a lawful local copy, put `output * bg ~/Images/chines.jpg fill` in `~/.config/sway/local.d/wallpaper.conf`. The fallback is solid black. Copy the [Gammastep template](examples/gammastep/config.ini.example) to `~/.config/gammastep/config.ini` and set coordinates locally to use the desktop's day/night temperatures.
 - **Chrome**: installed from AUR `google-chrome` (`158.0.8127.88-1` at capture). The package desktop entry `google-chrome.desktop` launches `/usr/bin/google-chrome-stable %U`; its normal and incognito actions use the same wrapper. It is the default for HTTP(S) and HTML. No desktop override, custom `chrome-flags.conf`, Chrome policies, forced Ozone/device scale, custom GPU flags, or explicit acceleration override was found. The active browser process had no forced Wayland flags; backend auto-selection was left to Chrome and XWayland remains available. Check `chrome://version` for the actual command line and `chrome://gpu` for backend/acceleration on the destination; GPU capability differs by host. The desktop uses Chrome's built-in dark appearance, no extension theme and 125% default page zoom; set these under **Settings → Appearance**. No profile, browser state, or per-site settings are migrated. Chromium and Chrome for Testing had leftover config directories with no verified separate installation.
@@ -34,23 +36,18 @@ Captured on the Arch desktop on 2026-11-27. The local source checkout was clean 
 
 If an existing `user-dirs.dirs` uses other paths, keep them or set the matching ones with `xdg-user-dirs-update --set PICTURES "$HOME/Images"` and `xdg-user-dirs-update --set PROJECTS "$HOME/Projects"`.
 
-## Patched wmenu-run
+## Application launcher
 
-The desktop has the stock package `wmenu 0.2.0-1` and an unstripped locally built `~/.local/bin/wmenu-run` reporting `wmenu 0.2.0`. Inspection of the local binary confirmed the null-state guard before `xkb_state_update_mask()`; the file is not owned by pacman. The source provenance is upstream tag `0.2.0` at `0a38d45abba5b04775b000a8deafb141d230687b` plus [PR #82](https://codeberg.org/adnano/wmenu/pulls/82) at `a890e56b4ff645af7ff849242b4a90dc856da822`. The build checks the source commit and patch digest. Only `wmenu-run` is installed locally; the packaged `wmenu` still serves the portal.
+Super+D runs `j4-dmenu-desktop --no-generic --term-mode=alacritty --dmenu="wmenu -i -b -N 000000"`. The list uses `Name` from the host's XDG `.desktop` entries, omits `GenericName` aliases, and excludes `Hidden` and `NoDisplay` entries. The live command does not enable `--use-xdg-de` or check `TryExec`, so keep app-specific entries local if the software isn't installed on both hosts. Terminal entries open in Alacritty. The stock `wmenu` matches without regard to case and opens at the bottom with a black normal background.
 
-```sh
-sudo pacman -Syu --needed base-devel git curl meson ninja cairo pango wayland wayland-protocols libxkbcommon
-./scripts/build-wmenu-run.sh --check
-./scripts/build-wmenu-run.sh --install
-```
-
-An existing override is kept. After the official package ships a verified equivalent fix, run `/usr/bin/wmenu-run -b -N 000000` in Sway; verify it accepts input and opens a selection, then remove only `~/.local/bin/wmenu-run` and test Super+D again.
+Both packages come from Arch `extra`; `dmenu` is not needed with this backend. The portal still uses the stock `wmenu` with its own flags. The desktop's old patched `~/.local/bin/wmenu-run` is no longer used by Super+D or required on a new install.
 
 ## Manual software, games and development directories
 
 | Observed item | Recreate on the ThinkPad |
 | --- | --- |
 | GitHub Copilot AppImage | Obtain the same trusted release separately, put it at `~/Applications/GitHub-Copilot.AppImage`, `chmod +x` and sign in. The helper and URI desktop entries are included. AppImage release version unverified. |
+| Longshot Launcher AppImage | Install it separately if wanted and let its installer register the local `Longshot Launcher` desktop entry. Its executable, entry, icon and game data remain local. |
 | Savage Wind AppImage | Obtain the licensed build separately and place it at `~/Games/Recomp/Savage Wind/Savage_Wind.AppImage`; make it executable. The included launcher supports `--game` and `--config`. Supply your own legally obtained game data under `~/Games/ROMs/` as required. AppImage release version unverified. |
 | God of War in Lutris | Install from your own legitimate source to `~/Games/Ports/God of War/` with a local Wine prefix and your chosen Lutris runner. The desktop shortcut uses Lutris ID `1`; update the command and desktop entry if the destination assigns a different ID. |
 | Steam games | Install Core Keeper (`1621690`), Darkest Dungeon (`262060`) and Dark Souls Remastered (`570940`) from your own library. Launchers are included; Steam installs its redistributables, Proton Experimental, Proton 11.0 and scout/soldier/4.0 runtimes as needed. |

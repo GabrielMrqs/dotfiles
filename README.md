@@ -42,7 +42,7 @@ chsh -s /usr/bin/fish
 
 `--packages` and `--aur` use full upgrades with interactive confirmation. Review AUR build files and package replacements (e.g. `swayfx` provides Sway) before accepting. `--services` enables units for future sessions and does not start or restart them. To enable audio only: `systemctl --user enable pipewire.socket pipewire-pulse.socket wireplumber.service`.
 
-Fish starts SwayFX on a login shell at TTY1 if there is no Wayland session. From another TTY, run `XDG_CURRENT_DESKTOP=sway XDG_SESSION_TYPE=wayland sway`. Set up the [patched launcher, browser options and manually managed tools](ENVIRONMENT.md) as needed. If Twingate is already installed, keep its local enrollment. On a fresh install, enroll using your own network and authentication through the [Twingate Linux client instructions](https://www.twingate.com/docs/linux).
+Fish starts SwayFX on a login shell at TTY1 if there is no Wayland session. From another TTY, run `XDG_CURRENT_DESKTOP=sway XDG_SESSION_TYPE=wayland sway`. Super+D uses `j4-dmenu-desktop` and `wmenu` from the package manifest; see the [launcher behavior, browser options and manually managed tools](ENVIRONMENT.md). If Twingate is already installed, keep its local enrollment. On a fresh install, enroll using your own network and authentication through the [Twingate Linux client instructions](https://www.twingate.com/docs/linux).
 
 Use `--profile desktop` in the same commands for a new AMD desktop install. The original desktop's working files were left in place. For future desktop edits, compare the live files against `home/` and update the portable copies; do not bulk-import the home directory.
 
@@ -81,6 +81,6 @@ Restore in reverse installation order. It refuses to replace a file that has cha
 - `seeds/` — initial mutable preferences, including OpenCode, Chrome and XDG defaults.
 - `profiles/` — Sway host overrides and the ThinkPad Waybar overlay.
 - `packages/` — shared and host install manifests; `inventory/` contains the complete versioned capture.
-- `scripts/` — source build for the local `wmenu-run` override.
+- `scripts/` — source build for the legacy `wmenu-run` override.
 - `examples/` — local Gammastep and Git templates.
 - `tests/` — installer integration tests (`python3 -m unittest discover -s tests -v`).

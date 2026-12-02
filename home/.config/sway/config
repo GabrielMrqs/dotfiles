@@ -16,7 +16,7 @@ set $right l
 # Your preferred terminal emulator
 set $term alacritty
 # Your preferred application launcher
-set $menu wmenu-run -b -N 000000
+set $menu j4-dmenu-desktop --no-generic --term-mode=alacritty --dmenu="wmenu -i -b -N 000000"
 
 ### Output configuration
 #

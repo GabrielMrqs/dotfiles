@@ -20,6 +20,7 @@ gnome-keyring
 godot
 gvfs-mtp
 hicolor-icon-theme
+j4-dmenu-desktop
 lib32-gamemode
 lib32-mangohud
 lib32-mesa
